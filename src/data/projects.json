@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "financial-statement-analysis",
+    "index": "01",
+    "title": "Financial Statement Analysis",
+    "track": "Finance & Strategy",
+    "year": "2026",
+    "summary": "End-to-end annual report extraction, balance sheet verification, ratio modeling, and valuation dossier.",
+    "problem": "Raw audited annual reports spread operating metrics, footnotes, and off-balance-sheet disclosures across dense PDF schedules, making cross-period comparison and intrinsic valuation error-prone.",
+    "approach": "Extracted primary financial statements directly from audited filings, reconciled balance sheet and cash flow identities across reporting years, built linked liquidity, leverage, and return ratio schedules, and layered DCF and relative valuation models on top.",
+    "outcomes": [
+      { "label": "Statements reconciled", "value": "P&L, BS, Cash Flow" },
+      { "label": "Analytical modules", "value": "Ratios + Valuation" },
+      { "label": "Deliverable format", "value": "Model + Dossier" }
+    ],
+    "tools": ["Excel", "Financial Modeling", "DCF Valuation", "Ratio Analysis"],
+    "links": {
+      "github": "",
+      "live": "",
+      "apk": ""
+    },
+    "coverMedia": {
+      "type": "none",
+      "src": "",
+      "poster": "",
+      "frame": "document"
+    },
+    "driveFolderId": "1XiBGhYt15c0JRjzSUOtKZQVvaNxP0wGt"
+  },
+  {
+    "slug": "campusfold",
+    "index": "02",
+    "title": "CampusFoldTracker",
+    "track": "Product & Tech",
+    "year": "2026",
+    "summary": "Android/Kotlin personal finance tracker with automated SMS/Gmail parsing and on-device PennyWise AI coaching.",
+    "problem": "Manual expense entry breaks down within days for students juggling UPI transfers, mess charges, and shared subscriptions across bank alerts and email receipts.",
+    "approach": "Built a native Kotlin Android application that parses transaction SMS and Gmail alerts locally, categorizes recurring student spends automatically, and pairs ledger tracking with an on-device PennyWise AI coaching layer.",
+    "outcomes": [
+      { "label": "Ingestion pipeline", "value": "SMS + Gmail alerts" },
+      { "label": "Coaching engine", "value": "PennyWise on-device" },
+      { "label": "Platform", "value": "Native Android" }
+    ],
+    "tools": ["Kotlin", "Jetpack Compose", "Android SDK", "On-device AI"],
+    "links": {
+      "github": "https://github.com/bluntking/CampusFoldTracker",
+      "live": "",
+      "apk": "https://github.com/bluntking/CampusFoldTracker/releases/download/v2.0.3/CampusFold-2.0.3.apk"
+    },
+    "coverMedia": {
+      "type": "none",
+      "src": "",
+      "poster": "",
+      "frame": "phone"
+    },
+    "driveFolderId": "1gpiK3piMm4fPeE21hEBgbe_aoLnYkpws"
+  },
+  {
+    "slug": "campuswap",
+    "index": "03",
+    "title": "CampuSwap",
+    "track": "Product & Tech",
+    "year": "2026",
+    "summary": "Campus peer-to-peer marketplace built for fast student listings, discovery, and handover.",
+    "problem": "Residential campus buy-and-sell activity gets buried inside noisy WhatsApp broadcast groups where item availability, pricing, and pickup status go stale within hours.",
+    "approach": "Designed and built a structured peer-to-peer marketplace tailored to campus cohorts with fast item listing, category and price filtering, verified student discovery, and direct handover coordination.",
+    "outcomes": [
+      { "label": "Listing workflow", "value": "Structured catalog" },
+      { "label": "Discovery", "value": "Category + search" },
+      { "label": "Fulfillment", "value": "Campus handover" }
+    ],
+    "tools": ["TypeScript", "React", "Product Design", "Web App"],
+    "links": {
+      "github": "",
+      "live": "",
+      "apk": ""
+    },
+    "coverMedia": {
+      "type": "none",
+      "src": "",
+      "poster": "",
+      "frame": "browser"
+    },
+    "driveFolderId": "1CFt9UexgwpHGN87XKNdg5bUo7GdQ1fDY"
+  }
+]

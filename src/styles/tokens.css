@@ -1,0 +1,39 @@
+:root {
+  --font-sans: 'Host Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-press: 120ms;
+  --duration-fade: 220ms;
+
+  --container-max: 1320px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --header-height: 68px;
+}
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0c1214;
+  --surface: #121b1e;
+  --surface-elevated: #182327;
+  --ink: #f2efe9;
+  --ink-muted: #98a6aa;
+  --border: rgba(242, 239, 233, 0.10);
+  --border-strong: rgba(242, 239, 233, 0.22);
+  --accent: #d89b48;
+  --accent-subtle: rgba(216, 155, 72, 0.14);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f6f3ed;
+  --surface: #ede8df;
+  --surface-elevated: #ffffff;
+  --ink: #141c1f;
+  --ink-muted: #566368;
+  --border: rgba(20, 28, 31, 0.12);
+  --border-strong: rgba(20, 28, 31, 0.25);
+  --accent: #1d5b54;
+  --accent-subtle: rgba(29, 91, 84, 0.10);
+}
