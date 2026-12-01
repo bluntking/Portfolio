@@ -102,6 +102,18 @@ export function App() {
       return;
     }
 
+    const prevRoute = routeRef.current;
+    const isEnteringProject =
+      nextRoute.view === 'project' && prevRoute.view !== 'project';
+    const isLeavingProject =
+      nextRoute.view !== 'project' && prevRoute.view === 'project';
+    const navDirection = isEnteringProject
+      ? 'forward'
+      : isLeavingProject
+        ? 'back'
+        : 'tab';
+    document.documentElement.setAttribute('data-nav-direction', navDirection);
+
     routeRef.current = nextRoute;
 
     const prefersReducedMotion = window.matchMedia(

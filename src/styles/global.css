@@ -61,6 +61,7 @@ p {
 a {
   color: inherit;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button {
@@ -70,6 +71,7 @@ button {
   border: 0;
   padding: 0;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 :focus-visible {
@@ -181,6 +183,19 @@ button {
   bottom: 8px;
   height: 1.5px;
   background-color: var(--accent);
+  transform-origin: left center;
+  animation: nav-underline-in 200ms var(--ease-out) both;
+}
+
+@keyframes nav-underline-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.35);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
 }
 
 .nav-link--disabled {
@@ -213,6 +228,24 @@ button {
   border: 1px solid var(--border);
   background-color: var(--surface);
   color: var(--ink);
+}
+
+.theme-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: theme-icon-enter 220ms var(--ease-out) both;
+}
+
+@keyframes theme-icon-enter {
+  from {
+    opacity: 0;
+    transform: rotate(-28deg) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -987,6 +1020,10 @@ button {
     padding-block: 0;
   }
 
+  .project-row-link.pressable:active {
+    transform: scale(0.985);
+  }
+
   .mobile-preview-wrap {
     display: block;
     width: 100%;
@@ -995,6 +1032,39 @@ button {
     overflow: hidden;
     border: 1px solid var(--border);
     background-color: var(--surface);
+    transition:
+      opacity 300ms var(--ease-out),
+      transform 320ms var(--ease-out),
+      border-color 220ms var(--ease-out);
+  }
+
+  .project-row:not([data-revealed='true']) .mobile-preview-wrap {
+    opacity: 0.45;
+    transform: translateY(14px) scale(0.985);
+  }
+
+  .project-row[data-revealed='true'] .mobile-preview-wrap {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .project-row[data-active='true'] .mobile-preview-wrap {
+    border-color: var(--border-strong);
+  }
+
+  .fallback-plate-main {
+    transition:
+      border-color 220ms var(--ease-out),
+      transform 260ms var(--ease-out);
+  }
+
+  .project-row:not([data-active='true']) .fallback-plate-main {
+    transform: scale(0.985);
+  }
+
+  .project-row[data-active='true'] .fallback-plate-main {
+    border-color: var(--border-strong);
+    transform: scale(1);
   }
 
   .mobile-row-grid {
@@ -1671,6 +1741,38 @@ button {
   }
 }
 
+/* Route & Section Entrances */
+@keyframes page-block-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.project-page > *,
+.editorial-page > * {
+  animation: page-block-enter 240ms var(--ease-out) both;
+}
+
+.project-page > *:nth-child(2),
+.editorial-page > *:nth-child(2) {
+  animation-delay: 35ms;
+}
+
+.project-page > *:nth-child(3),
+.editorial-page > *:nth-child(3) {
+  animation-delay: 70ms;
+}
+
+.project-page > *:nth-child(n + 4),
+.editorial-page > *:nth-child(n + 4) {
+  animation-delay: 95ms;
+}
+
 /* View Transitions */
 @keyframes vt-fade-out {
   from {
@@ -1684,9 +1786,33 @@ button {
 @keyframes vt-fade-in {
   from {
     opacity: 0;
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vt-slide-in-forward {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes vt-slide-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 
@@ -1699,7 +1825,15 @@ button {
 }
 
 ::view-transition-new(root) {
-  animation: vt-fade-in 170ms var(--ease-out) both;
+  animation: vt-fade-in 210ms var(--ease-out) both;
+}
+
+html[data-nav-direction='forward']::view-transition-new(root) {
+  animation: vt-slide-in-forward 230ms var(--ease-out) both;
+}
+
+html[data-nav-direction='back']::view-transition-new(root) {
+  animation: vt-slide-in-back 210ms var(--ease-out) both;
 }
 
 /* Reduced Motion */
@@ -1709,12 +1843,17 @@ button {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 
-  .pressable:active {
+  .pressable:active,
+  .project-row-link.pressable:active,
+  .project-row:not([data-revealed='true']) .mobile-preview-wrap,
+  .project-row:not([data-active='true']) .fallback-plate-main {
     transform: none;
+    opacity: 1;
   }
 
   .project-row[data-active='true'] .project-row-arrow {

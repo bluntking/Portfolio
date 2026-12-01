@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { DriveKindIcon } from '../components/DriveKindIcon';
 import { driveFiles } from '../data/drive';
@@ -18,7 +18,11 @@ export function Work({ onNavigate }: WorkProps) {
   const [activeSlug, setActiveSlug] = useState<string>(
     projects[0]?.slug ?? ''
   );
+  const [revealedSlugs, setRevealedSlugs] = useState<Record<string, boolean>>(
+    () => (projects[0] ? { [projects[0].slug]: true } : {})
+  );
   const rowRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
 
   const tracks = useMemo(() => {
     const unique = Array.from(new Set(projects.map((p) => p.track)));
@@ -31,6 +35,102 @@ export function Work({ onNavigate }: WorkProps) {
     }
     return projects.filter((p) => p.track === selectedTrack);
   }, [selectedTrack]);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    const mobileMq = window.matchMedia('(max-width: 919px)');
+
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        const newlyVisible: string[] = [];
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const slug = entry.target.getAttribute('data-slug');
+            if (slug) {
+              newlyVisible.push(slug);
+            }
+            revealObserver.unobserve(entry.target);
+          }
+        }
+        if (newlyVisible.length > 0) {
+          setRevealedSlugs((prev) => {
+            const next = { ...prev };
+            for (const slug of newlyVisible) {
+              next[slug] = true;
+            }
+            return next;
+          });
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }
+    );
+
+    let rafId = 0;
+    const syncActiveOnScroll = () => {
+      if (!mobileMq.matches || visibleProjects.length === 0) return;
+
+      const scrollTop = window.scrollY;
+      const viewportHeight = window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+
+      if (scrollTop <= 16) {
+        setActiveSlug(visibleProjects[0].slug);
+        return;
+      }
+
+      if (scrollTop + viewportHeight >= docHeight - 24) {
+        setActiveSlug(visibleProjects[visibleProjects.length - 1].slug);
+        return;
+      }
+
+      const targetY = viewportHeight * 0.44;
+      let closestSlug = visibleProjects[0].slug;
+      let closestDist = Infinity;
+
+      for (const project of visibleProjects) {
+        const el = itemRefs.current[project.slug];
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        const centerY = rect.top + rect.height / 2;
+        const dist = Math.abs(centerY - targetY);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestSlug = project.slug;
+        }
+      }
+
+      setActiveSlug(closestSlug);
+    };
+
+    const handleScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        syncActiveOnScroll();
+      });
+    };
+
+    for (const project of visibleProjects) {
+      const el = itemRefs.current[project.slug];
+      if (el) {
+        revealObserver.observe(el);
+      }
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    syncActiveOnScroll();
+
+    return () => {
+      revealObserver.disconnect();
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, [visibleProjects]);
 
   const activeProject =
     visibleProjects.find((p) => p.slug === activeSlug) ?? visibleProjects[0];
@@ -123,18 +223,24 @@ export function Work({ onNavigate }: WorkProps) {
         <ul className="project-list">
           {visibleProjects.map((project, index) => {
             const isActive = activeProject?.slug === project.slug;
+            const isRevealed = Boolean(revealedSlugs[project.slug]);
             return (
               <li
                 key={project.slug}
+                ref={(el) => {
+                  itemRefs.current[project.slug] = el;
+                }}
+                data-slug={project.slug}
                 className="project-row"
                 data-active={isActive}
+                data-revealed={isRevealed}
               >
                 <a
                   ref={(el) => {
                     rowRefs.current[project.slug] = el;
                   }}
                   href={`#project/${project.slug}`}
-                  className="project-row-link"
+                  className="project-row-link pressable"
                   onMouseEnter={() => setActiveSlug(project.slug)}
                   onFocus={() => setActiveSlug(project.slug)}
                   onKeyDown={(e) => handleRowKeyDown(e, index)}

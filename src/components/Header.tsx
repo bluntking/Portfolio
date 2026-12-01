@@ -106,11 +106,13 @@ export function Header({
               theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
             }
           >
-            {theme === 'dark' ? (
-              <Sun size={18} strokeWidth={1.5} aria-hidden="true" />
-            ) : (
-              <Moon size={18} strokeWidth={1.5} aria-hidden="true" />
-            )}
+            <span key={theme} className="theme-toggle-icon" aria-hidden="true">
+              {theme === 'dark' ? (
+                <Sun size={18} strokeWidth={1.5} />
+              ) : (
+                <Moon size={18} strokeWidth={1.5} />
+              )}
+            </span>
           </button>
         </div>
       </div>
