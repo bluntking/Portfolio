@@ -45,42 +45,13 @@ function parseHash(hash: string): Route {
   return { view: 'work' };
 }
 
-function getInitialTheme(): 'dark' | 'light' {
-  try {
-    const saved = localStorage.getItem('portfolio-theme');
-    if (saved === 'light' || saved === 'dark') {
-      return saved;
-    }
-  } catch {
-    // Ignore storage errors in restricted environments.
-  }
-  return 'dark';
-}
-
 export function App() {
   const [route, setRoute] = useState<Route>(() =>
     parseHash(window.location.hash)
   );
   const routeRef = useRef<Route>(route);
   routeRef.current = route;
-  const [theme, setTheme] = useState<'dark' | 'light'>(getInitialTheme);
   const mainRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute(
-        'content',
-        theme === 'light' ? '#f6f3ed' : '#0c1214'
-      );
-    }
-    try {
-      localStorage.setItem('portfolio-theme', theme);
-    } catch {
-      // Ignore storage errors.
-    }
-  }, [theme]);
 
   const applyRouteUpdate = useCallback((nextHash: string, pushHash: boolean) => {
     const normalizedHash = normalizeHash(nextHash);
@@ -177,18 +148,9 @@ export function App() {
     [applyRouteUpdate]
   );
 
-  const handleToggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  }, []);
-
   return (
     <>
-      <Header
-        route={route}
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
-        onNavigate={handleNavigate}
-      />
+      <Header route={route} onNavigate={handleNavigate} />
 
       <main
         id="main-view"

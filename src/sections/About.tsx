@@ -1,4 +1,10 @@
+import { useEffect } from 'react';
+
 export function About() {
+  useEffect(() => {
+    document.documentElement.style.setProperty('--active-accent', '#ff6b2c');
+  }, []);
+
   return (
     <section className="editorial-page" aria-label="About Sahil Gupta">
       <div className="page-lead">

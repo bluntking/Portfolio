@@ -33,6 +33,13 @@ export function ProjectPage({ slug, onNavigate }: ProjectPageProps) {
   const [iframeTimedOut, setIframeTimedOut] = useState(false);
 
   useEffect(() => {
+    document.documentElement.style.setProperty(
+      '--active-accent',
+      project ? project.accent : '#ff6b2c'
+    );
+  }, [project]);
+
+  useEffect(() => {
     setSelectedFileId(files[0]?.id ?? '');
     setIframeLoaded(false);
     setIframeTimedOut(false);
@@ -116,7 +123,8 @@ export function ProjectPage({ slug, onNavigate }: ProjectPageProps) {
 
         <div className="project-topbar-meta">
           <span className="mono">
-            {project.index} / {totalCount}
+            <span className="project-page-index">{project.index}</span> /{' '}
+            {totalCount}
           </span>
           <span aria-hidden="true">·</span>
           <span>{project.track}</span>

@@ -25,7 +25,9 @@
       "poster": "",
       "frame": "document"
     },
-    "driveFolderId": "1XiBGhYt15c0JRjzSUOtKZQVvaNxP0wGt"
+    "driveFolderId": "1XiBGhYt15c0JRjzSUOtKZQVvaNxP0wGt",
+    "accent": "#ff6b2c",
+    "accentInk": "#07241c"
   },
   {
     "slug": "campusfold",
@@ -53,7 +55,9 @@
       "poster": "",
       "frame": "phone"
     },
-    "driveFolderId": "1gpiK3piMm4fPeE21hEBgbe_aoLnYkpws"
+    "driveFolderId": "1gpiK3piMm4fPeE21hEBgbe_aoLnYkpws",
+    "accent": "#ffe033",
+    "accentInk": "#07241c"
   },
   {
     "slug": "campuswap",
@@ -81,6 +85,8 @@
       "poster": "",
       "frame": "browser"
     },
-    "driveFolderId": "1CFt9UexgwpHGN87XKNdg5bUo7GdQ1fDY"
+    "driveFolderId": "1CFt9UexgwpHGN87XKNdg5bUo7GdQ1fDY",
+    "accent": "#ff5ea8",
+    "accentInk": "#07241c"
   }
 ]

@@ -1,22 +1,15 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Moon, Sun } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { getResumeUrl } from '../data/contact';
 import type { Route } from '../types';
 import { getIstTimeString } from '../utils/format';
 
 interface HeaderProps {
   route: Route;
-  theme: 'dark' | 'light';
-  onToggleTheme: () => void;
   onNavigate: (hash: string) => void;
 }
 
-export function Header({
-  route,
-  theme,
-  onToggleTheme,
-  onNavigate,
-}: HeaderProps) {
+export function Header({ route, onNavigate }: HeaderProps) {
   const [istTime, setIstTime] = useState<string>(() => getIstTimeString());
   const resumeUrl = getResumeUrl();
 
@@ -98,22 +91,6 @@ export function Header({
           <span className="ist-clock" aria-label="Local time in India">
             {istTime}
           </span>
-          <button
-            type="button"
-            className="theme-toggle pressable"
-            onClick={onToggleTheme}
-            aria-label={
-              theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
-            }
-          >
-            <span key={theme} className="theme-toggle-icon" aria-hidden="true">
-              {theme === 'dark' ? (
-                <Sun size={18} strokeWidth={1.5} />
-              ) : (
-                <Moon size={18} strokeWidth={1.5} />
-              )}
-            </span>
-          </button>
         </div>
       </div>
     </header>

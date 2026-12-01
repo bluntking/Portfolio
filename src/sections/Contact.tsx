@@ -10,6 +10,10 @@ export function Contact() {
   const copyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    document.documentElement.style.setProperty('--active-accent', '#ff6b2c');
+  }, []);
+
+  useEffect(() => {
     return () => {
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);

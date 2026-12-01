@@ -32,6 +32,8 @@ export interface Project {
   links: ProjectLinks;
   coverMedia: CoverMedia;
   driveFolderId: string;
+  accent: string;
+  accentInk: string;
 }
 
 export type DriveFileKind =

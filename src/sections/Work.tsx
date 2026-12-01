@@ -13,6 +13,26 @@ interface WorkProps {
 
 const projects = projectsData as Project[];
 
+const updatePointerOrigin = (
+  el: HTMLAnchorElement,
+  clientX: number,
+  clientY: number
+) => {
+  const rect = el.getBoundingClientRect();
+  const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+  const y = Math.max(0, Math.min(rect.height, clientY - rect.top));
+  const maxRadius =
+    Math.ceil(
+      Math.hypot(
+        Math.max(x, rect.width - x),
+        Math.max(y, rect.height - y)
+      )
+    ) + 2;
+  el.style.setProperty('--enter-x', `${Math.round(x)}px`);
+  el.style.setProperty('--enter-y', `${Math.round(y)}px`);
+  el.style.setProperty('--fill-radius', `${maxRadius}px`);
+};
+
 export function Work({ onNavigate }: WorkProps) {
   const [selectedTrack, setSelectedTrack] = useState<string>('All');
   const [activeSlug, setActiveSlug] = useState<string>(
@@ -135,6 +155,15 @@ export function Work({ onNavigate }: WorkProps) {
   const activeProject =
     visibleProjects.find((p) => p.slug === activeSlug) ?? visibleProjects[0];
 
+  useEffect(() => {
+    if (activeProject?.accent) {
+      document.documentElement.style.setProperty(
+        '--active-accent',
+        activeProject.accent
+      );
+    }
+  }, [activeProject?.accent]);
+
   const activeFiles = activeProject
     ? (driveFiles[activeProject.slug] ?? [])
     : [];
@@ -234,6 +263,12 @@ export function Work({ onNavigate }: WorkProps) {
                 className="project-row"
                 data-active={isActive}
                 data-revealed={isRevealed}
+                style={
+                  {
+                    '--project-accent': project.accent,
+                    '--project-accent-ink': project.accentInk,
+                  } as React.CSSProperties
+                }
               >
                 <a
                   ref={(el) => {
@@ -241,14 +276,30 @@ export function Work({ onNavigate }: WorkProps) {
                   }}
                   href={`#project/${project.slug}`}
                   className="project-row-link pressable"
-                  onMouseEnter={() => setActiveSlug(project.slug)}
-                  onFocus={() => setActiveSlug(project.slug)}
+                  onPointerEnter={(e) => {
+                    updatePointerOrigin(e.currentTarget, e.clientX, e.clientY);
+                    setActiveSlug(project.slug);
+                  }}
+                  onPointerLeave={(e) =>
+                    updatePointerOrigin(e.currentTarget, e.clientX, e.clientY)
+                  }
+                  onFocus={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    updatePointerOrigin(
+                      e.currentTarget,
+                      rect.left,
+                      rect.top + rect.height / 2
+                    );
+                    setActiveSlug(project.slug);
+                  }}
                   onKeyDown={(e) => handleRowKeyDown(e, index)}
                   onClick={(e) => handleOpenProject(e, project.slug)}
                 >
                   <div className="mobile-preview-wrap" aria-hidden="true">
                     <ProjectVisual project={project} />
                   </div>
+
+                  <span className="project-row-fill" aria-hidden="true" />
 
                   <div className="mobile-row-grid">
                     <span className="project-index">{project.index}</span>
