@@ -32,6 +32,7 @@ export interface Project {
   links: ProjectLinks;
   coverMedia: CoverMedia;
   driveFolderId: string;
+  bg: string;
   accent: string;
   accentInk: string;
 }

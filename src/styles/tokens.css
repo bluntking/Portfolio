@@ -3,27 +3,24 @@
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-slide: cubic-bezier(0.22, 1, 0.36, 1);
+  /* 90% filled in 600ms, final 10% decelerates over 500ms */
   --ease-fill-fallback: cubic-bezier(0.08, 0.92, 0.14, 1);
   --ease-fill: linear(0, 0.24 10%, 0.52 22%, 0.76 36%, 0.90 54.5%, 0.94 68%, 0.97 82%, 0.99 92%, 1);
   --duration-press: 120ms;
-  --duration-fade: 220ms;
   --duration-fill: 1100ms;
   --duration-exit: 340ms;
 
-  --container-max: 1320px;
-  --gutter: clamp(20px, 4vw, 48px);
-  --header-height: 68px;
-}
-
-:root {
+  /* Live scroll-morphing Act tokens (Act 1 default: Deep Pine Forest) */
   color-scheme: dark;
-  --bg: #07241c;
-  --surface: #0c3328;
-  --surface-elevated: #124235;
-  --ink: #f6f2e8;
-  --ink-muted: #a9c7bc;
-  --border: rgba(246, 242, 232, 0.14);
-  --border-strong: rgba(246, 242, 232, 0.30);
-  --accent: #ff6b2c;
-  --accent-subtle: rgba(255, 107, 44, 0.14);
+  --live-bg: #07241c;
+  --live-ink: #f6f2e8;
+  --live-muted: rgba(246, 242, 232, 0.72);
+  --live-border: rgba(246, 242, 232, 0.15);
+  --live-border-strong: rgba(246, 242, 232, 0.30);
+  --live-accent: #ff6b2c;
+
+  --container-max: 1280px;
+  --gutter: clamp(20px, 4.5vw, 56px);
+  --header-height: 68px;
 }

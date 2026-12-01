@@ -26,6 +26,7 @@
       "frame": "document"
     },
     "driveFolderId": "1XiBGhYt15c0JRjzSUOtKZQVvaNxP0wGt",
+    "bg": "#3a1118",
     "accent": "#ff6b2c",
     "accentInk": "#07241c"
   },
@@ -56,6 +57,7 @@
       "frame": "phone"
     },
     "driveFolderId": "1gpiK3piMm4fPeE21hEBgbe_aoLnYkpws",
+    "bg": "#0d3540",
     "accent": "#ffe033",
     "accentInk": "#07241c"
   },
@@ -86,6 +88,7 @@
       "frame": "browser"
     },
     "driveFolderId": "1CFt9UexgwpHGN87XKNdg5bUo7GdQ1fDY",
+    "bg": "#2c1438",
     "accent": "#ff5ea8",
     "accentInk": "#07241c"
   }
