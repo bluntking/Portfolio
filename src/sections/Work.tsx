@@ -2,20 +2,16 @@ import type { CSSProperties } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { driveFiles } from '../data/drive';
 import projectsData from '../data/projects.json';
-import type { Project } from '../types';
+import type { Project, Theme } from '../types';
+import { getProjectColors } from '../utils/format';
 
 export interface WorkProps {
   openSlug: string | null;
   onOpenProject: (slug: string) => void;
+  theme: Theme;
 }
-
-type ProjectWithBg = Project & { bg?: string };
 
 const projects = projectsData as Project[];
-
-function getProjectBg(project: Project): string {
-  return (project as ProjectWithBg).bg ?? '#3a1118';
-}
 
 function setPointerOrigin(
   el: HTMLButtonElement,
@@ -34,24 +30,24 @@ function setPointerOrigin(
   el.style.setProperty('--fill-radius', `${r}px`);
 }
 
-export function Work({ openSlug, onOpenProject }: WorkProps) {
+export function Work({ openSlug, onOpenProject, theme }: WorkProps) {
   return (
     <ul className="kinetic-list" id="kinetic-list">
       {projects.map((project) => {
         const isSelected = project.slug === openSlug;
         const files = driveFiles[project.slug] ?? [];
-        const bg = getProjectBg(project);
+        const { bg, accent } = getProjectColors(project, theme);
 
         return (
           <li
             key={project.slug}
-            className="kinetic-row reveal is-visible"
+            className="kinetic-row depth-node"
             data-slug={project.slug}
             data-selected={String(isSelected)}
             style={
               {
                 '--project-bg': bg,
-                '--project-accent': project.accent,
+                '--project-accent': accent,
               } as CSSProperties
             }
           >

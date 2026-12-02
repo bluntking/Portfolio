@@ -11,7 +11,13 @@
   --duration-fill: 1100ms;
   --duration-exit: 340ms;
 
-  /* Live scroll-morphing Act tokens (Act 1 default: Deep Pine Forest) */
+  --container-max: 1280px;
+  --gutter: clamp(20px, 4.5vw, 56px);
+  --header-height: 68px;
+}
+
+:root,
+[data-theme='dark'] {
   color-scheme: dark;
   --live-bg: #07241c;
   --live-ink: #f6f2e8;
@@ -19,8 +25,24 @@
   --live-border: rgba(246, 242, 232, 0.15);
   --live-border-strong: rgba(246, 242, 232, 0.30);
   --live-accent: #ff6b2c;
+  --btn-solid-ink: #07241c;
+  --surface-tint: rgba(246, 242, 232, 0.05);
+  --split-ink: #f6f2e8;
+  --split-muted: rgba(246, 242, 232, 0.78);
+  --split-border: rgba(246, 242, 232, 0.16);
+}
 
-  --container-max: 1280px;
-  --gutter: clamp(20px, 4.5vw, 56px);
-  --header-height: 68px;
+[data-theme='light'] {
+  color-scheme: light;
+  --live-bg: #e8f1ec;
+  --live-ink: #10201a;
+  --live-muted: rgba(16, 32, 26, 0.68);
+  --live-border: rgba(16, 32, 26, 0.14);
+  --live-border-strong: rgba(16, 32, 26, 0.28);
+  --live-accent: #c9410a;
+  --btn-solid-ink: #fdfbf7;
+  --surface-tint: rgba(16, 32, 26, 0.045);
+  --split-ink: #181615;
+  --split-muted: rgba(24, 22, 21, 0.74);
+  --split-border: rgba(24, 22, 21, 0.16);
 }

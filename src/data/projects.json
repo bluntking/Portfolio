@@ -28,6 +28,8 @@
     "driveFolderId": "1XiBGhYt15c0JRjzSUOtKZQVvaNxP0wGt",
     "bg": "#3a1118",
     "accent": "#ff6b2c",
+    "lightBg": "#f3dedb",
+    "lightAccent": "#b83614",
     "accentInk": "#07241c"
   },
   {
@@ -59,6 +61,8 @@
     "driveFolderId": "1gpiK3piMm4fPeE21hEBgbe_aoLnYkpws",
     "bg": "#0d3540",
     "accent": "#ffe033",
+    "lightBg": "#d9ecee",
+    "lightAccent": "#0e6473",
     "accentInk": "#07241c"
   },
   {
@@ -90,6 +94,8 @@
     "driveFolderId": "1CFt9UexgwpHGN87XKNdg5bUo7GdQ1fDY",
     "bg": "#2c1438",
     "accent": "#ff5ea8",
+    "lightBg": "#ebe0f2",
+    "lightAccent": "#a31c60",
     "accentInk": "#07241c"
   }
 ]

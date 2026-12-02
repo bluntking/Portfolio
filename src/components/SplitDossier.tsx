@@ -1,21 +1,29 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import { ArrowUpRight, FolderOpen } from 'lucide-react';
 import { DriveKindIcon } from './DriveKindIcon';
 import { driveFiles } from '../data/drive';
 import projectsData from '../data/projects.json';
-import type { DriveFile, Project } from '../types';
+import type { DriveFile, Project, Theme } from '../types';
 import {
   formatFileKindLabel,
   formatFileSize,
+  getProjectColors,
   isPlaceholderId,
 } from '../utils/format';
 
 export interface SplitDossierProps {
   openSlug: string | null;
   onClose: () => void;
+  theme: Theme;
 }
 
-type ProjectWithBg = Project & { bg?: string };
 type SlotIndex = 0 | 1;
 type WipePhase = 'idle' | 'active' | 'wiping';
 
@@ -26,10 +34,6 @@ const projects = projectsData as Project[];
 function findProject(slug: string | null): Project | null {
   if (!slug) return null;
   return projects.find((project) => project.slug === slug) ?? null;
-}
-
-function getProjectBg(project: Project): string {
-  return (project as ProjectWithBg).bg ?? '#3a1118';
 }
 
 interface DossierLayerContentProps {
@@ -140,13 +144,17 @@ function DossierLayerContent({ project, onClose }: DossierLayerContentProps) {
 
       {externalActions.length > 0 && (
         <div className="split-actions">
-          {externalActions.map((action) => (
+          {externalActions.map((action, idx) => (
             <a
               key={action.label}
               href={action.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="split-ext-link"
+              className={
+                idx === 0
+                  ? 'split-ext-link split-ext-link--primary'
+                  : 'split-ext-link'
+              }
             >
               <span>{action.label}</span>
               <ArrowUpRight size={15} strokeWidth={1.5} aria-hidden="true" />
@@ -245,7 +253,7 @@ function DossierLayerContent({ project, onClose }: DossierLayerContentProps) {
   );
 }
 
-export function SplitDossier({ openSlug, onClose }: SplitDossierProps) {
+export function SplitDossier({ openSlug, onClose, theme }: SplitDossierProps) {
   const initialProject = findProject(openSlug);
   const [slots, setSlots] = useState<[Project | null, Project | null]>([
     initialProject,
@@ -259,15 +267,25 @@ export function SplitDossier({ openSlug, onClose }: SplitDossierProps) {
     null,
   ]);
   const prevSlugRef = useRef<string | null>(initialProject?.slug ?? null);
+  const themeRef = useRef<Theme>(theme);
+  themeRef.current = theme;
   const isInitialMountRef = useRef(true);
   const pendingOpenRef = useRef(false);
   const wipeTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
   const openRafRef = useRef<number | null>(null);
 
-  const lockActWorkTheme = () => {
-    document.documentElement.style.setProperty('--live-bg', '#14110f');
-    document.documentElement.style.setProperty('--live-accent', '#ff6b2c');
+  const lockActWorkTheme = (activeTheme: Theme) => {
+    const bg = activeTheme === 'light' ? '#f4efe6' : '#14110f';
+    const accent = activeTheme === 'light' ? '#b83614' : '#ff6b2c';
+    document.documentElement.style.setProperty('--live-bg', bg);
+    document.documentElement.style.setProperty('--live-accent', accent);
+    const themeMeta = document.querySelector<HTMLMetaElement>(
+      'meta[name="theme-color"]'
+    );
+    if (themeMeta) {
+      themeMeta.content = bg;
+    }
   };
 
   const clearTimers = () => {
@@ -285,14 +303,14 @@ export function SplitDossier({ openSlug, onClose }: SplitDossierProps) {
     }
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const nextProject = findProject(openSlug);
     const nextSlug = nextProject?.slug ?? null;
 
     if (isInitialMountRef.current) {
       isInitialMountRef.current = false;
       if (nextProject) {
-        lockActWorkTheme();
+        lockActWorkTheme(themeRef.current);
         document.body.classList.remove('is-split-closing');
         document.body.classList.add('is-split-open');
       }
@@ -311,7 +329,7 @@ export function SplitDossier({ openSlug, onClose }: SplitDossierProps) {
 
     if (prevSlug === null && nextProject !== null) {
       // Fresh open: populate base slot and animate open on next frame after DOM commit
-      lockActWorkTheme();
+      lockActWorkTheme(themeRef.current);
       document.body.classList.remove('is-split-closing');
       pendingOpenRef.current = true;
       setWipePhase('idle');
@@ -337,7 +355,7 @@ export function SplitDossier({ openSlug, onClose }: SplitDossierProps) {
       });
       setWipePhase('active');
     } else if (prevSlug !== null && nextProject === null) {
-      // Closing: drain base layer right-to-left while shell slides back to 100%
+      // Closing: restore full page layout immediately and re-anchor scroll while draining base layer
       setWipePhase('idle');
       setSlots((prev) => {
         const next: [Project | null, Project | null] = [...prev] as [
@@ -347,26 +365,26 @@ export function SplitDossier({ openSlug, onClose }: SplitDossierProps) {
         next[baseSlot === 0 ? 1 : 0] = null;
         return next;
       });
+
+      const listEl = document.getElementById('kinetic-list');
+      const isDesktop = window.innerWidth >= 920;
+      const listTopBefore =
+        isDesktop && listEl ? listEl.getBoundingClientRect().top : null;
+
       document.body.classList.add('is-split-closing');
       document.body.classList.remove('is-split-open');
 
+      if (listTopBefore !== null && listEl) {
+        const listTopAfter = listEl.getBoundingClientRect().top;
+        window.scrollTo({
+          top: Math.max(0, window.scrollY + (listTopAfter - listTopBefore)),
+          behavior: 'instant',
+        });
+      }
+
       closeTimerRef.current = window.setTimeout(() => {
         closeTimerRef.current = null;
-        const listEl = document.getElementById('kinetic-list');
-        const isDesktop = window.innerWidth >= 920;
-        const listTopBefore =
-          isDesktop && listEl ? listEl.getBoundingClientRect().top : null;
-
         document.body.classList.remove('is-split-closing');
-
-        if (listTopBefore !== null && listEl) {
-          const listTopAfter = listEl.getBoundingClientRect().top;
-          window.scrollTo({
-            top: Math.max(0, window.scrollY + (listTopAfter - listTopBefore)),
-            behavior: 'instant',
-          });
-        }
-
         setSlots([null, null]);
       }, WIPE_DURATION_MS);
     }
@@ -453,6 +471,12 @@ export function SplitDossier({ openSlug, onClose }: SplitDossierProps) {
     };
   }, []);
 
+  useEffect(() => {
+    if (openSlug) {
+      lockActWorkTheme(theme);
+    }
+  }, [theme, openSlug]);
+
   const isOpen = Boolean(findProject(openSlug));
 
   return (
@@ -465,6 +489,7 @@ export function SplitDossier({ openSlug, onClose }: SplitDossierProps) {
       {([0, 1] as const).map((slotIdx) => {
         const project = slots[slotIdx];
         const isBase = slotIdx === baseSlot;
+        const colors = project ? getProjectColors(project, theme) : null;
         const layerClass = isBase
           ? 'split-layer split-layer--base'
           : `split-layer split-layer--incoming${
@@ -484,10 +509,10 @@ export function SplitDossier({ openSlug, onClose }: SplitDossierProps) {
             className={layerClass}
             aria-hidden={!isBase || undefined}
             style={
-              project
+              colors
                 ? ({
-                    '--layer-bg': getProjectBg(project),
-                    '--layer-accent': project.accent,
+                    '--layer-bg': colors.bg,
+                    '--layer-accent': colors.accent,
                   } as CSSProperties)
                 : undefined
             }

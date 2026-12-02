@@ -1,3 +1,5 @@
+export type Theme = 'dark' | 'light';
+
 export type Track = 'Finance & Strategy' | 'Product & Tech';
 
 export interface ProjectOutcome {
@@ -34,6 +36,8 @@ export interface Project {
   driveFolderId: string;
   bg: string;
   accent: string;
+  lightBg: string;
+  lightAccent: string;
   accentInk: string;
 }
 

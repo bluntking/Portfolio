@@ -1,4 +1,20 @@
-import type { DriveFileKind } from '../types';
+import type { DriveFileKind, Project, Theme } from '../types';
+
+export function getProjectColors(
+  project: Project,
+  theme: Theme
+): { bg: string; accent: string } {
+  if (theme === 'light') {
+    return {
+      bg: project.lightBg ?? '#f3dedb',
+      accent: project.lightAccent ?? '#b83614',
+    };
+  }
+  return {
+    bg: project.bg ?? '#3a1118',
+    accent: project.accent ?? '#ff6b2c',
+  };
+}
 
 export function formatFileSize(bytes?: number): string {
   if (bytes === undefined || !Number.isFinite(bytes) || bytes <= 0) {

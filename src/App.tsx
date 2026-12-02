@@ -1,21 +1,81 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import { Header } from './components/Header';
 import { SplitDossier } from './components/SplitDossier';
+import { ThemeDock } from './components/ThemeDock';
 import { contactInfo } from './data/contact';
 import projectsData from './data/projects.json';
 import { Work } from './sections/Work';
-import type { Project } from './types';
+import type { Project, Theme } from './types';
 import { isPlaceholderId } from './utils/format';
 
 const projects = projectsData as Project[];
 
 type SectionId = 'act-intro' | 'act-journey' | 'act-work' | 'act-contact';
 type EmailRowKey = 'personal' | 'greatlakes';
+type DocumentWithViewTransition = Document & {
+  startViewTransition?: (callback: () => void) => unknown;
+};
 
 interface ParsedHash {
   slug: string | null;
   sectionId: SectionId | null;
+}
+
+function getInitialTheme(): Theme {
+  if (typeof document !== 'undefined') {
+    return document.documentElement.dataset.theme === 'light'
+      ? 'light'
+      : 'dark';
+  }
+  return 'dark';
+}
+
+function resolveActiveActElement(sections: HTMLElement[]): HTMLElement | null {
+  if (sections.length === 0) return null;
+  const scrollBottom = window.innerHeight + window.scrollY;
+  const docHeight = document.documentElement.scrollHeight;
+  if (scrollBottom >= docHeight - 24) {
+    return sections[sections.length - 1];
+  }
+
+  const probeY = window.innerHeight * 0.4;
+  let active = sections[0];
+  for (const section of sections) {
+    if (section.getBoundingClientRect().top <= probeY) {
+      active = section;
+    }
+  }
+  return active;
+}
+
+function applyActColorsToRoot(
+  el: HTMLElement,
+  activeTheme: Theme,
+  onPillChange?: (pill: string) => void
+) {
+  const bg =
+    activeTheme === 'light' ? el.dataset.lightBg : el.dataset.darkBg;
+  const accent =
+    activeTheme === 'light' ? el.dataset.lightAccent : el.dataset.darkAccent;
+  const pill = el.dataset.actPill;
+
+  if (bg) {
+    document.documentElement.style.setProperty('--live-bg', bg);
+    const themeMeta = document.querySelector<HTMLMetaElement>(
+      'meta[name="theme-color"]'
+    );
+    if (themeMeta) {
+      themeMeta.content = bg;
+    }
+  }
+  if (accent) {
+    document.documentElement.style.setProperty('--live-accent', accent);
+  }
+  if (pill && onPillChange) {
+    onPillChange(pill);
+  }
 }
 
 const SECTION_HASH_MAP: Record<string, SectionId> = {
@@ -58,14 +118,21 @@ function scrollToSection(sectionId: SectionId, behavior: ScrollBehavior) {
 }
 
 export function App() {
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [openSlug, setOpenSlug] = useState<string | null>(
     () => parseHash(window.location.hash).slug
   );
-  const [actPill, setActPill] = useState<string>('[ 01 / About Me ]');
+  const [actPill, setActPill] = useState<string>(() =>
+    parseHash(window.location.hash).slug !== null
+      ? '[ 03 / Selected Work ]'
+      : '[ 01 / About Me ]'
+  );
   const [copiedKey, setCopiedKey] = useState<EmailRowKey | null>(null);
   const copyTimerRef = useRef<number | null>(null);
   const openSlugRef = useRef<string | null>(openSlug);
   openSlugRef.current = openSlug;
+  const themeRef = useRef<Theme>(theme);
+  themeRef.current = theme;
 
   // Scroll to target section or #act-work on initial mount if hash is present
   useEffect(() => {
@@ -97,58 +164,27 @@ export function App() {
   // Scroll-only Act background morphing (never triggered by project hover)
   useEffect(() => {
     const sections = Array.from(
-      document.querySelectorAll<HTMLElement>('[data-act-bg]')
+      document.querySelectorAll<HTMLElement>('[data-dark-bg]')
     );
     if (sections.length === 0) return;
 
-    const themeMeta = document.querySelector<HTMLMetaElement>(
-      'meta[name="theme-color"]'
-    );
-    let lastAppliedId = '';
+    let lastAppliedKey = '';
 
     const applyActFromElement = (el: HTMLElement) => {
-      if (el.id === lastAppliedId) return;
-      lastAppliedId = el.id;
-      const bg = el.dataset.actBg;
-      const accent = el.dataset.actAccent;
-      const pill = el.dataset.actPill;
-
-      if (bg) {
-        document.documentElement.style.setProperty('--live-bg', bg);
-        if (themeMeta) {
-          themeMeta.content = bg;
-        }
-      }
-      if (accent) {
-        document.documentElement.style.setProperty('--live-accent', accent);
-      }
-      if (pill) {
-        setActPill(pill);
-      }
+      const nextKey = `${el.id}:${theme}`;
+      if (nextKey === lastAppliedKey) return;
+      lastAppliedKey = nextKey;
+      applyActColorsToRoot(el, theme, setActPill);
     };
 
     const syncActiveAct = () => {
-      if (
-        document.body.classList.contains('is-split-open') ||
-        document.body.classList.contains('is-split-closing')
-      ) {
+      if (document.body.classList.contains('is-split-open')) {
         return;
       }
-      const scrollBottom = window.innerHeight + window.scrollY;
-      const docHeight = document.documentElement.scrollHeight;
-      if (scrollBottom >= docHeight - 24) {
-        applyActFromElement(sections[sections.length - 1]);
-        return;
+      const active = resolveActiveActElement(sections);
+      if (active) {
+        applyActFromElement(active);
       }
-
-      const probeY = window.innerHeight * 0.4;
-      let active = sections[0];
-      for (const section of sections) {
-        if (section.getBoundingClientRect().top <= probeY) {
-          active = section;
-        }
-      }
-      applyActFromElement(active);
     };
 
     const observer = new IntersectionObserver(
@@ -182,38 +218,79 @@ export function App() {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, []);
+  }, [theme]);
 
-  // Scroll reveal observer for below-the-fold sections
+  // Scroll-linked Parallax Depth + Blur-to-Sharp (Animation 4)
   useEffect(() => {
-    const revealEls = Array.from(
-      document.querySelectorAll<HTMLElement>('.reveal:not(.is-visible)')
+    const depthNodes = Array.from(
+      document.querySelectorAll<HTMLElement>('.depth-node')
     );
-    if (revealEls.length === 0) return;
+    if (depthNodes.length === 0) return;
+
+    const getMaxOffset = (el: HTMLElement): number => {
+      if (el.classList.contains('chapter-col') && el.parentElement) {
+        const colIndex = Array.from(el.parentElement.children).indexOf(el);
+        return 34 + Math.max(0, colIndex) * 28;
+      }
+      return 46;
+    };
+
+    const snapCrisp = () => {
+      depthNodes.forEach((el) => {
+        el.style.setProperty('--d-y', '0px');
+        el.style.setProperty('--d-blur', '0px');
+        el.style.setProperty('--d-opacity', '1');
+      });
+    };
 
     const prefersReduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
-    if (prefersReduced || typeof IntersectionObserver === 'undefined') {
-      revealEls.forEach((el) => el.classList.add('is-visible'));
+
+    if (prefersReduced || openSlug !== null) {
+      snapCrisp();
       return;
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.08 }
-    );
+    const updateDepth = () => {
+      if (document.body.classList.contains('is-split-open')) {
+        snapCrisp();
+        return;
+      }
+      const vh = window.innerHeight || 1;
+      depthNodes.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        const maxOffset = getMaxOffset(el);
+        const p = Math.max(
+          0,
+          Math.min(1, (vh * 0.96 - rect.top) / (vh * 0.54))
+        );
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.style.setProperty('--d-y', `${Math.round((1 - eased) * maxOffset)}px`);
+        el.style.setProperty('--d-blur', `${((1 - eased) * 7).toFixed(2)}px`);
+        el.style.setProperty('--d-opacity', (0.14 + eased * 0.86).toFixed(3));
+      });
+    };
 
-    revealEls.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
+    let rafPending = false;
+    const handleScrollOrResize = () => {
+      if (rafPending) return;
+      rafPending = true;
+      window.requestAnimationFrame(() => {
+        rafPending = false;
+        updateDepth();
+      });
+    };
+
+    window.addEventListener('scroll', handleScrollOrResize, { passive: true });
+    window.addEventListener('resize', handleScrollOrResize, { passive: true });
+    updateDepth();
+
+    return () => {
+      window.removeEventListener('scroll', handleScrollOrResize);
+      window.removeEventListener('resize', handleScrollOrResize);
+    };
+  }, [openSlug]);
 
   // Clear copy-feedback timeout on unmount
   useEffect(() => {
@@ -222,6 +299,63 @@ export function App() {
         window.clearTimeout(copyTimerRef.current);
       }
     };
+  }, []);
+
+  const handleToggleTheme = useCallback((triggerEl?: HTMLElement | null) => {
+    const nextTheme: Theme = themeRef.current === 'dark' ? 'light' : 'dark';
+    const rect = triggerEl?.getBoundingClientRect();
+    const cx = rect
+      ? Math.round(rect.left + rect.width / 2)
+      : Math.round(window.innerWidth - 44);
+    const cy = rect
+      ? Math.round(rect.top + rect.height / 2)
+      : Math.round(window.innerHeight - 44);
+    const maxR = Math.ceil(
+      Math.hypot(
+        Math.max(cx, window.innerWidth - cx),
+        Math.max(cy, window.innerHeight - cy)
+      )
+    );
+
+    document.documentElement.style.setProperty('--vt-x', `${cx}px`);
+    document.documentElement.style.setProperty('--vt-y', `${cy}px`);
+    document.documentElement.style.setProperty('--vt-r', `${maxR}px`);
+
+    const applyTheme = () => {
+      document.documentElement.dataset.theme = nextTheme;
+      try {
+        localStorage.setItem('portfolio-theme', nextTheme);
+      } catch {
+        // Ignore storage failures in restricted contexts
+      }
+
+      if (!document.body.classList.contains('is-split-open')) {
+        const sections = Array.from(
+          document.querySelectorAll<HTMLElement>('[data-dark-bg]')
+        );
+        const active = resolveActiveActElement(sections);
+        if (active) {
+          applyActColorsToRoot(active, nextTheme);
+        }
+      }
+
+      flushSync(() => {
+        setTheme(nextTheme);
+      });
+    };
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    const doc = document as DocumentWithViewTransition;
+
+    if (!reducedMotion && typeof doc.startViewTransition === 'function') {
+      doc.startViewTransition(() => {
+        applyTheme();
+      });
+    } else {
+      applyTheme();
+    }
   }, []);
 
   const handleOpenProject = useCallback((slug: string) => {
@@ -301,17 +435,19 @@ export function App() {
         <Header actPill={actPill} onNavClick={handleNavClick} />
 
         <main>
-          {/* ACT 1: ABOUT ME (Deep Pine Forest #07241c) */}
+          {/* ACT 1: ABOUT ME (Deep Pine Forest #07241c / Sage Paper #e8f1ec) */}
           <section
             id="act-intro"
             className="act-section"
-            data-act-bg="#07241c"
-            data-act-accent="#ff6b2c"
+            data-dark-bg="#07241c"
+            data-dark-accent="#ff6b2c"
+            data-light-bg="#e8f1ec"
+            data-light-accent="#c9410a"
             data-act-pill="[ 01 / About Me ]"
             aria-label="About Sahil Gupta"
           >
             <div className="container hero-grid">
-              <div className="reveal is-visible">
+              <div>
                 <span className="bracket-tag">
                   [ Finance · Strategy · Product ]
                 </span>
@@ -319,7 +455,7 @@ export function App() {
                 <p className="hero-story">
                   PGDM student at{' '}
                   <strong>Great Lakes Institute of Management, Chennai</strong>.
-                  Started with actuarial math and corporate finance, worked
+                  I started with actuarial math and corporate finance, worked
                   inside an EV-fintech NBFC automating credit analytics at{' '}
                   <strong>RevFin</strong>, and now build financial models
                   alongside Android and web products.
@@ -349,7 +485,7 @@ export function App() {
               </div>
 
               <aside
-                className="identity-sheet reveal is-visible"
+                className="identity-sheet"
                 aria-label="Profile overview"
               >
                 <div className="identity-monogram-row">
@@ -386,17 +522,19 @@ export function App() {
             </div>
           </section>
 
-          {/* ACT 2: JOURNEY CHAPTERS (Midnight Cobalt #0b153c) */}
+          {/* ACT 2: JOURNEY CHAPTERS (Midnight Cobalt #0b153c / Periwinkle Paper #eaedf7) */}
           <section
             id="act-journey"
             className="act-section"
-            data-act-bg="#0b153c"
-            data-act-accent="#ffe033"
+            data-dark-bg="#0b153c"
+            data-dark-accent="#ffe033"
+            data-light-bg="#eaedf7"
+            data-light-accent="#2740a8"
             data-act-pill="[ 02 / The Journey ]"
             aria-label="Journey chapters"
           >
             <div className="container">
-              <div className="section-head reveal">
+              <div className="section-head depth-node">
                 <div>
                   <span className="bracket-tag">[ Chapters ]</span>
                   <h2 className="section-title">How the pieces connect</h2>
@@ -405,7 +543,7 @@ export function App() {
               </div>
 
               <div className="chapters-grid">
-                <article className="chapter-col reveal">
+                <article className="chapter-col depth-node">
                   <span className="chapter-num">01</span>
                   <span className="chapter-period">2021 — 2024</span>
                   <h3 className="chapter-name">Foundations</h3>
@@ -419,7 +557,7 @@ export function App() {
                   </p>
                 </article>
 
-                <article className="chapter-col reveal">
+                <article className="chapter-col depth-node">
                   <span className="chapter-num">02</span>
                   <span className="chapter-period">Industry</span>
                   <h3 className="chapter-name">Fintech &amp; Ops</h3>
@@ -434,7 +572,7 @@ export function App() {
                   </p>
                 </article>
 
-                <article className="chapter-col reveal">
+                <article className="chapter-col depth-node">
                   <span className="chapter-num">03</span>
                   <span className="chapter-period">2026 — Now</span>
                   <h3 className="chapter-name">GLIM &amp; Building</h3>
@@ -451,26 +589,32 @@ export function App() {
             </div>
           </section>
 
-          {/* ACT 3 + CONTACT: UNIFIED CHARCOAL-ESPRESSO (#14110f) */}
+          {/* ACT 3 + CONTACT: UNIFIED CHARCOAL-ESPRESSO (#14110f / Warm Cream Paper #f4efe6) */}
           <section
             id="act-work"
             className="act-work-wrap"
-            data-act-bg="#14110f"
-            data-act-accent="#ff6b2c"
+            data-dark-bg="#14110f"
+            data-dark-accent="#ff6b2c"
+            data-light-bg="#f4efe6"
+            data-light-accent="#b83614"
             data-act-pill="[ 03 / Selected Work ]"
             aria-label="Selected work and contact"
           >
             <div className="container">
-              <div className="section-head reveal">
+              <div className="section-head depth-node">
                 <div>
                   <span className="bracket-tag">[ Selected Work ]</span>
                   <h2 className="section-title">Projects &amp; Dossiers</h2>
                 </div>
               </div>
 
-              <Work openSlug={openSlug} onOpenProject={handleOpenProject} />
+              <Work
+                openSlug={openSlug}
+                onOpenProject={handleOpenProject}
+                theme={theme}
+              />
 
-              <div id="act-contact" className="contact-block reveal">
+              <div id="act-contact" className="contact-block depth-node">
                 <span className="bracket-tag">[ Contact ]</span>
                 <h2 className="contact-headline">
                   Open to finance, strategy, and product roles.
@@ -575,7 +719,12 @@ export function App() {
         </main>
       </div>
 
-      <SplitDossier openSlug={openSlug} onClose={handleCloseSplit} />
+      <SplitDossier
+        openSlug={openSlug}
+        onClose={handleCloseSplit}
+        theme={theme}
+      />
+      <ThemeDock theme={theme} onToggleTheme={handleToggleTheme} />
     </>
   );
 }
