@@ -10,5 +10,11 @@ export const driveFiles: DriveManifest = {
     },
   ],
   "campusfold": [],
-  "campuswap": [],
+  "campuswap": [
+    {
+      id: "1M_1luhKHPqBYpjhXMJwlwuC85IwORPLx",
+      name: "CampuSwap Demo.mp4",
+      kind: "video",
+    },
+  ],
 };

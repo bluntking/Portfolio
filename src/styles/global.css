@@ -1270,6 +1270,10 @@ body.is-split-closing .split-layer--base {
   isolation: isolate;
 }
 
+.drive-stage--video {
+  aspect-ratio: 16 / 9;
+}
+
 .drive-skeleton {
   position: absolute;
   inset: 0;
@@ -1388,6 +1392,9 @@ body.is-split-closing .split-layer--base {
   }
   .drive-stage {
     aspect-ratio: 4 / 3;
+  }
+  .drive-stage--video {
+    aspect-ratio: 16 / 9;
   }
 }
 

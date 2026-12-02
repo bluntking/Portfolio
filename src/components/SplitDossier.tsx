@@ -197,7 +197,13 @@ function DossierLayerContent({ project, onClose }: DossierLayerContentProps) {
               </div>
             )}
 
-            <div className="drive-stage">
+            <div
+              className={
+                activeFile.kind === 'video'
+                  ? 'drive-stage drive-stage--video'
+                  : 'drive-stage'
+              }
+            >
               {!iframeLoaded && !iframeTimedOut && (
                 <div className="drive-skeleton" aria-live="polite">
                   Loading preview…
@@ -208,7 +214,8 @@ function DossierLayerContent({ project, onClose }: DossierLayerContentProps) {
                 className="drive-iframe"
                 src={`https://drive.google.com/file/d/${activeFile.id}/preview`}
                 title={activeFile.name}
-                allow="autoplay"
+                allow="autoplay; fullscreen"
+                allowFullScreen
                 onLoad={() => {
                   setIframeLoaded(true);
                   setIframeTimedOut(false);
