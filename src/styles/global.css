@@ -397,6 +397,7 @@ body.is-split-closing .site-shell {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  margin-block: auto;
 }
 
 .projects-header {

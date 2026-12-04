@@ -81,7 +81,7 @@ function DossierLayerContent({ project, onClose }: DossierLayerContentProps) {
       ? { label: 'GitHub repository', url: project.links.github.trim() }
       : null,
     project.links.live.trim()
-      ? { label: 'Live demo', url: project.links.live.trim() }
+      ? { label: 'Live website', url: project.links.live.trim() }
       : null,
     project.links.apk.trim()
       ? { label: 'Download APK', url: project.links.apk.trim() }
