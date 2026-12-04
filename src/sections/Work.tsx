@@ -91,7 +91,7 @@ export function Work({ openSlug, onOpenProject, theme }: WorkProps) {
                 </span>
               </div>
               <span className="k-arrow" aria-hidden="true">
-                <ArrowRight size={20} strokeWidth={1.5} />
+                <ArrowRight size={18} strokeWidth={1.5} />
               </span>
             </button>
           </li>

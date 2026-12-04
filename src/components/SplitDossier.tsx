@@ -295,6 +295,17 @@ export function SplitDossier({ openSlug, onClose, theme }: SplitDossierProps) {
     }
   };
 
+  const unlockActWorkTheme = () => {
+    document.documentElement.style.removeProperty('--live-bg');
+    document.documentElement.style.removeProperty('--live-accent');
+    const themeMeta = document.querySelector<HTMLMetaElement>(
+      'meta[name="theme-color"]'
+    );
+    if (themeMeta) {
+      themeMeta.content = themeRef.current === 'light' ? '#e8f1ec' : '#07241c';
+    }
+  };
+
   const clearTimers = () => {
     if (wipeTimerRef.current !== null) {
       window.clearTimeout(wipeTimerRef.current);
@@ -380,6 +391,7 @@ export function SplitDossier({ openSlug, onClose, theme }: SplitDossierProps) {
 
       document.body.classList.add('is-split-closing');
       document.body.classList.remove('is-split-open');
+      unlockActWorkTheme();
 
       if (listTopBefore !== null && listEl) {
         const listTopAfter = listEl.getBoundingClientRect().top;

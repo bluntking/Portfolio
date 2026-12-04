@@ -1,14 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { getResumeUrl } from '../data/contact';
-import { getIstTimeString } from '../utils/format';
+import { contactInfo, getResumeUrl } from '../data/contact';
+import { getIstTimeString, isPlaceholderId } from '../utils/format';
 
-interface HeaderProps {
-  actPill: string;
-  onNavClick: (sectionId: string) => void;
-}
-
-export function Header({ actPill, onNavClick }: HeaderProps) {
+export function Header() {
   const [istTime, setIstTime] = useState<string>(() => getIstTimeString());
   const resumeUrl = getResumeUrl();
 
@@ -19,80 +14,74 @@ export function Header({ actPill, onNavClick }: HeaderProps) {
     return () => window.clearInterval(intervalId);
   }, []);
 
-  const handleLinkClick = (
-    event: React.MouseEvent<HTMLAnchorElement>,
-    sectionId: string
-  ) => {
-    event.preventDefault();
-    onNavClick(sectionId);
-  };
+  const hasEmail = !isPlaceholderId(contactInfo.email);
+  const hasLinkedin = !isPlaceholderId(contactInfo.linkedinUrl);
+  const hasGithub = !isPlaceholderId(contactInfo.githubUrl);
 
   return (
     <header className="site-header">
-      <div className="container header-inner">
-        <a
-          href="#act-intro"
-          className="brand-link"
-          onClick={(e) => handleLinkClick(e, 'act-intro')}
-        >
-          Sahil Gupta
-        </a>
+      <div className="header-inner">
+        <div className="topbar-brand">
+          <span>Sahil Gupta</span>
+          <span className="bracket-tag">[ PGDM &apos;28 · GLIM Chennai ]</span>
+        </div>
 
-        <nav className="header-nav" aria-label="Primary navigation">
-          <a
-            href="#act-intro"
-            className="nav-link"
-            onClick={(e) => handleLinkClick(e, 'act-intro')}
-          >
-            About
-          </a>
-          <a
-            href="#act-journey"
-            className="nav-link"
-            onClick={(e) => handleLinkClick(e, 'act-journey')}
-          >
-            Journey
-          </a>
-          <a
-            href="#act-work"
-            className="nav-link"
-            onClick={(e) => handleLinkClick(e, 'act-work')}
-          >
-            Projects
-          </a>
+        <nav className="topbar-links" aria-label="External links">
+          {hasEmail && (
+            <a
+              href={`mailto:${contactInfo.email}`}
+              className="topbar-ext-link"
+            >
+              <span>Email</span>
+              <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
+            </a>
+          )}
+          {hasLinkedin && (
+            <a
+              href={contactInfo.linkedinUrl}
+              className="topbar-ext-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>LinkedIn</span>
+              <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
+            </a>
+          )}
+          {hasGithub && (
+            <a
+              href={contactInfo.githubUrl}
+              className="topbar-ext-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>GitHub</span>
+              <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
+            </a>
+          )}
           {resumeUrl ? (
             <a
               href={resumeUrl}
-              className="nav-link"
+              className="topbar-ext-link"
               target="_blank"
               rel="noopener noreferrer"
             >
               <span>Resume</span>
-              <ArrowUpRight size={15} strokeWidth={1.5} aria-hidden="true" />
+              <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
             </a>
           ) : (
-            <span className="nav-link nav-link--disabled" aria-disabled="true">
+            <span
+              className="topbar-ext-link topbar-ext-link--disabled"
+              aria-disabled="true"
+            >
               <span>Resume</span>
-              <ArrowUpRight size={15} strokeWidth={1.5} aria-hidden="true" />
+              <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
             </span>
           )}
-          <a
-            href="#act-contact"
-            className="nav-link"
-            onClick={(e) => handleLinkClick(e, 'act-contact')}
-          >
-            Contact
-          </a>
         </nav>
 
-        <div className="header-meta">
-          <span className="act-pill" id="act-pill">
-            {actPill}
-          </span>
-          <span className="mono ist-clock" aria-label="Local time in India">
-            {istTime}
-          </span>
-        </div>
+        <span className="mono ist-clock" aria-label="Local time in India">
+          {istTime}
+        </span>
       </div>
     </header>
   );

@@ -12,8 +12,8 @@
   --duration-exit: 340ms;
 
   --container-max: 1280px;
-  --gutter: clamp(20px, 4.5vw, 56px);
-  --header-height: 68px;
+  --gutter: clamp(18px, 3vw, 36px);
+  --header-height: 52px;
 }
 
 :root,
