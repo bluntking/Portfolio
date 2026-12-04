@@ -1,18 +1,9 @@
-import { useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { contactInfo, getResumeUrl } from '../data/contact';
-import { getIstTimeString, isPlaceholderId } from '../utils/format';
+import { isPlaceholderId } from '../utils/format';
 
 export function Header() {
-  const [istTime, setIstTime] = useState<string>(() => getIstTimeString());
   const resumeUrl = getResumeUrl();
-
-  useEffect(() => {
-    const intervalId = window.setInterval(() => {
-      setIstTime(getIstTimeString());
-    }, 30_000);
-    return () => window.clearInterval(intervalId);
-  }, []);
 
   const hasEmail = !isPlaceholderId(contactInfo.email);
   const hasLinkedin = !isPlaceholderId(contactInfo.linkedinUrl);
@@ -78,10 +69,6 @@ export function Header() {
             </span>
           )}
         </nav>
-
-        <span className="mono ist-clock" aria-label="Local time in India">
-          {istTime}
-        </span>
       </div>
     </header>
   );

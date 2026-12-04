@@ -81,8 +81,8 @@
     ],
     "tools": ["TypeScript", "React", "Product Design", "Web App"],
     "links": {
-      "github": "",
-      "live": "",
+      "github": "https://github.com/bluntking/CampuSwap/",
+      "live": "https://campuswap.pages.dev/",
       "apk": ""
     },
     "coverMedia": {

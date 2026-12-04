@@ -51,6 +51,13 @@ export function ThemeDock({ theme, onToggleTheme }: ThemeDockProps) {
 
   const isLight = theme === 'light';
   const isCompact = manuallyCollapsed || isScrolledCompact;
+
+  useEffect(() => {
+    document.body.classList.toggle('is-dock-compact', isCompact);
+    return () => {
+      document.body.classList.remove('is-dock-compact');
+    };
+  }, [isCompact]);
   const promptText = isLight
     ? 'Prefer dark mode instead?'
     : 'Prefer light mode instead?';

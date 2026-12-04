@@ -329,18 +329,17 @@ export function App() {
             id="work"
             aria-label="Projects and contact"
           >
-            <div className="projects-header">
-              <h2 className="projects-heading">Projects</h2>
-              <span className="mono projects-count">
-                {String(projects.length).padStart(2, '0')}
-              </span>
-            </div>
+            <div className="projects-group">
+              <div className="projects-header">
+                <h2 className="projects-heading">[ Projects ]</h2>
+              </div>
 
-            <Work
-              openSlug={openSlug}
-              onOpenProject={handleOpenProject}
-              theme={theme}
-            />
+              <Work
+                openSlug={openSlug}
+                onOpenProject={handleOpenProject}
+                theme={theme}
+              />
+            </div>
 
             <footer className="bottom-contact-bar depth-node">
               <div className="contact-emails">
